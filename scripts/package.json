@@ -10,6 +10,8 @@
     "fix:product-newlines": "tsx ./src/fix-product-newlines.ts",
     "enhance:product-details": "tsx ./src/enhance-product-details.ts",
     "import:clients": "tsx ./src/import-clients.ts",
+    "audit:images": "tsx ./src/audit-images.ts",
+    "optimize:catalog-images": "tsx ./src/optimize-catalog-images.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
@@ -21,6 +23,7 @@
     "@supabase/supabase-js": "^2.104.1",
     "csv-parse": "^7.0.2",
     "dotenv": "^17.4.2",
-    "pg": "^8.22.0"
+    "pg": "^8.22.0",
+    "sharp": "^0.34.5"
   }
 }
