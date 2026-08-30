@@ -12,6 +12,7 @@
     "import:clients": "tsx ./src/import-clients.ts",
     "audit:images": "tsx ./src/audit-images.ts",
     "optimize:catalog-images": "tsx ./src/optimize-catalog-images.ts",
+    "optimize:cms-images": "tsx ./src/optimize-cms-images.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

@@ -18,7 +18,6 @@ import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import {
   optimizeBufferToWeb43IfNeeded,
-  shouldOptimizeCatalogImage,
 } from "./lib/optimize-web43.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -133,16 +132,6 @@ async function main() {
       try {
         const original = await downloadUrl(url);
         bytesBefore += original.byteLength;
-
-        if (!force && !shouldOptimizeCatalogImage(url, original.byteLength)) {
-          nextUrls.push(url);
-          imagesSkipped++;
-          bytesAfter += original.byteLength;
-          console.log(
-            `  ✓ ${product.slug} #${index + 1}: skip (${formatBytes(original.byteLength)}, already web-43)`,
-          );
-          continue;
-        }
 
         const optimized = await optimizeBufferToWeb43IfNeeded(original, {
           force,
