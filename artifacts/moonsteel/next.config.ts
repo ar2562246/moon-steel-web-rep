@@ -15,6 +15,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
+    // Vercel image optimization (`/_next/image`) returns 402 when cached egress
+    // quota is exceeded. Serve CMS/static URLs directly until plan limits recover.
+    unoptimized: true,
     remotePatterns: getImageRemotePatterns(),
     formats: ["image/avif", "image/webp"],
   },
