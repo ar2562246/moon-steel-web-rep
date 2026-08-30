@@ -76,6 +76,7 @@ export function TrustBand({ initialLogos = [], initialSliderSpeed = 52 }: TrustB
                   <CmsImage
                     src={logo.image_url}
                     alt={logoAltFromUrl(logo.image_url)}
+                    displayWidth={176}
                     width={176}
                     height={52}
                     sizes="176px"

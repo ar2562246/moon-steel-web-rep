@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getCatalogProductImages } from "@/features/catalog/paths";
+import { getSupabaseImageUrl } from "@/lib/supabase-storage";
 import type { CatalogProduct } from "@/features/catalog/types";
 import { cn } from "@/lib/utils";
 
@@ -22,10 +23,19 @@ export function ProductCardImage({ product, priority = false }: ProductCardImage
     if (!nextImage || peekReady) return;
     const preload = new window.Image();
     preload.onload = () => setPeekReady(true);
-    preload.src = nextImage;
+    preload.src = getSupabaseImageUrl(nextImage, {
+      width: 480,
+      quality: 75,
+      resize: "contain",
+    });
   };
 
   const activeSrc = hovered && nextImage && peekReady ? nextImage : cover;
+  const displaySrc = getSupabaseImageUrl(activeSrc, {
+    width: 480,
+    quality: 75,
+    resize: "contain",
+  });
   if (!activeSrc) return <div className="aspect-[4/3] bg-muted" />;
 
   return (
@@ -40,7 +50,7 @@ export function ProductCardImage({ product, priority = false }: ProductCardImage
     >
       <img
         key={activeSrc}
-        src={activeSrc}
+        src={displaySrc}
         alt={product.name}
         className={cn(
           "h-full w-full object-contain",

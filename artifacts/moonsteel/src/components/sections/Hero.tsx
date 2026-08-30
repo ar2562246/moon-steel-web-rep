@@ -175,6 +175,7 @@ export function Hero({ initialHeroImages = [] }: HeroProps) {
                         <CmsImage
                           src={stripe.src}
                           alt={stripe.label ?? `Hero image ${i + 1}`}
+                          displayWidth={640}
                           fill
                           sizes="(min-width: 1024px) 40vw, 1px"
                           priority={i === 0}
@@ -227,6 +228,7 @@ export function Hero({ initialHeroImages = [] }: HeroProps) {
                         <CmsImage
                           src={stripe.src}
                           alt={stripe.label ?? "Hero image"}
+                          displayWidth={640}
                           fill
                           sizes="(max-width: 1023px) 82vw, 1px"
                           priority={index === 0}

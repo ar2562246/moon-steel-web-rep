@@ -1,4 +1,5 @@
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getSupabaseStorageUploadOptions } from "@/lib/supabase-storage";
 import type { HeroImage } from "@/features/admin/types";
 
 const BUCKET = "hero-images";
@@ -31,7 +32,7 @@ export async function upsertHeroImage(slot: number, file: File, label?: string) 
 
   const { error: uploadError } = await supabase.storage
     .from(BUCKET)
-    .upload(filePath, file, { upsert: false, contentType: file.type });
+    .upload(filePath, file, getSupabaseStorageUploadOptions(file.type));
   if (uploadError) throw uploadError;
 
   const { data: publicData } = supabase.storage.from(BUCKET).getPublicUrl(filePath);

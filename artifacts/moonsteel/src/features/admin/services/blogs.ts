@@ -1,4 +1,5 @@
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getSupabaseStorageUploadOptions } from "@/lib/supabase-storage";
 import { BLOG_SELECT, normalizeBlogPost, type BlogPost, type BlogPostRow } from "@/features/blog/types";
 
 const BUCKET = "blog-covers";
@@ -56,7 +57,7 @@ async function uploadCover(file: File): Promise<string> {
 
   const { error: uploadError } = await supabase.storage
     .from(BUCKET)
-    .upload(filePath, file, { upsert: false, contentType: file.type });
+    .upload(filePath, file, getSupabaseStorageUploadOptions(file.type));
   if (uploadError) throw uploadError;
 
   const { data: publicData } = supabase.storage.from(BUCKET).getPublicUrl(filePath);

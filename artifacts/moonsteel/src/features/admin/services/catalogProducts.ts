@@ -1,4 +1,5 @@
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getSupabaseStorageUploadOptions } from "@/lib/supabase-storage";
 import { slugify } from "@/lib/slugify";
 import {
   getCatalogProductImages,
@@ -40,7 +41,7 @@ async function uploadCatalogProductImages(files: File[]) {
     const filePath = `${crypto.randomUUID()}/${Date.now()}-${normalizeFileName(file.name)}`;
     const { error: uploadError } = await supabase.storage
       .from(BUCKET)
-      .upload(filePath, file, { upsert: false, contentType: file.type });
+      .upload(filePath, file, getSupabaseStorageUploadOptions(file.type));
 
     if (uploadError) {
       await removeStorageUrls(uploaded);

@@ -1,4 +1,5 @@
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getSupabaseStorageUploadOptions } from "@/lib/supabase-storage";
 import type { CustomerLogo } from "@/features/admin/types";
 
 const BUCKET = "customer-logos";
@@ -32,7 +33,7 @@ export async function uploadCustomerLogo(file: File) {
 
   const { error: uploadError } = await supabase.storage
     .from(BUCKET)
-    .upload(filePath, file, { upsert: false, contentType: file.type });
+    .upload(filePath, file, getSupabaseStorageUploadOptions(file.type));
   if (uploadError) throw uploadError;
 
   const { data: publicData } = supabase.storage.from(BUCKET).getPublicUrl(filePath);
