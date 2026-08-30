@@ -11,6 +11,9 @@ import { getSiteUrl } from "@/lib/site";
 
 const siteUrl = getSiteUrl();
 
+/** Regenerate project pages after CMS image updates. */
+export const revalidate = 3600;
+
 type PageProps = {
   params: Promise<{ slug: string }>;
 };

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ImageGallery } from "@/components/media/ImageGallery";
 import { ParentBackLink } from "@/components/layout/ParentBackLink";
-import { getCatalogCategoryFilterPath, getCatalogProductImages } from "@/features/catalog/paths";
+import { getCatalogCategoryFilterPath } from "@/features/catalog/paths";
+import { useLiveProductImages } from "@/features/catalog/useLiveProductImages";
 import type { CatalogProduct } from "@/features/catalog/types";
 import { catalogItem, trackViewItem } from "@/lib/analytics/gtag";
 import { readProductBackLink, type ProductBackLink } from "@/features/catalog/product-back";
@@ -78,7 +79,7 @@ function BuyJumpButton({ className }: { className?: string }) {
 }
 
 export function ProductDetailView({ product }: ProductDetailViewProps) {
-  const images = getCatalogProductImages(product);
+  const images = useLiveProductImages(product.slug, product);
   const isGreaseTrap = product.categories.some((category) => category.slug === "grease-traps");
   const [backLink, setBackLink] = useState<ProductBackLink>(() => defaultBackLink(isGreaseTrap));
 

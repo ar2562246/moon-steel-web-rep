@@ -18,6 +18,9 @@ import { getSiteUrl } from "@/lib/site";
 
 const siteUrl = getSiteUrl();
 
+/** Regenerate product pages after CMS image or catalog updates. */
+export const revalidate = 3600;
+
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
