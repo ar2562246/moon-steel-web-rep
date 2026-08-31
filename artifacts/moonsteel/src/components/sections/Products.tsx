@@ -1,15 +1,19 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
+import { CategoryCardImage } from "@/components/catalog/CategoryCardImage";
 import { Button } from "@/components/ui/button";
-import { CmsImage } from "@/components/ui/CmsImage";
 import { getCatalogCategoryHref } from "@/features/catalog/paths";
+import { useLiveCategoryCards } from "@/features/catalog/useLiveCategoryCards";
 import type { CatalogCategoryCard } from "@/features/catalog/types";
 
 type ProductsProps = {
   categories: CatalogCategoryCard[];
 };
 
-export function Products({ categories }: ProductsProps) {
+export function Products({ categories: initialCategories }: ProductsProps) {
+  const categories = useLiveCategoryCards(initialCategories);
   return (
     <section id="products" className="layer-0 py-24">
       <div className="container mx-auto px-4 md:px-6">
@@ -30,15 +34,11 @@ export function Products({ categories }: ProductsProps) {
                 className="group layer-1 overflow-hidden rounded-xl transition-colors hover:border-primary/40"
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-                  {category.image_url ? (
-                    <CmsImage
-                      src={category.image_url}
-                      alt={category.name}
-                      fill
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                      className="object-contain p-3 transition-transform duration-500 md:group-hover:scale-[1.03]"
-                    />
-                  ) : null}
+                  <CategoryCardImage
+                    name={category.name}
+                    imageUrl={category.image_url}
+                    imageUrls={category.image_urls}
+                  />
                 </div>
                 <div className="flex items-center justify-between gap-3 p-4">
                   <h3 className="truncate text-base font-display font-semibold text-foreground transition-colors group-hover:text-primary">

@@ -5,6 +5,8 @@ export type CatalogCategory = {
   description: string | null;
   sort_order: number;
   published: boolean;
+  /** Product whose cover image is shown on homepage category cards. */
+  featured_product_id: string | null;
   created_at: string;
   updated_at?: string;
 };
@@ -32,12 +34,19 @@ export type CatalogProduct = {
 
 export type CatalogCategorySummary = Pick<CatalogCategory, "id" | "slug" | "name">;
 
+export type CatalogCategoryForCards = CatalogCategorySummary & {
+  featured_product_id?: string | null;
+};
+
 export type CatalogCategoryCard = CatalogCategorySummary & {
+  /** Primary cover (first candidate). Kept for backwards compatibility. */
   image_url: string;
+  /** Ordered fallbacks from products in this category (by sort order). */
+  image_urls: string[];
 };
 
 export const CATALOG_CATEGORY_SELECT =
-  "id,slug,name,description,sort_order,published,created_at,updated_at";
+  "id,slug,name,description,sort_order,published,featured_product_id,created_at,updated_at";
 
 export const CATALOG_PRODUCT_SELECT = `
   id,slug,name,details,image_url,image_urls,sort_order,published,sku,price,currency,availability,created_at,updated_at,

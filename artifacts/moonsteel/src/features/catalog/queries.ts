@@ -10,6 +10,7 @@ import {
   CATALOG_PRODUCT_SELECT,
   type CatalogCategory,
   type CatalogCategoryCard,
+  type CatalogCategoryForCards,
   type CatalogCategorySummary,
   type CatalogProduct,
   type CatalogProductRow,
@@ -34,7 +35,7 @@ function extractCategories(
   return categories;
 }
 
-function normalizeProductRow(row: CatalogProductRow): CatalogProduct {
+export function normalizeProductRow(row: CatalogProductRow): CatalogProduct {
   const { catalog_product_categories, ...rest } = row;
   const categories = extractCategories(catalog_product_categories);
   const rawPrice = rest.price as unknown;
@@ -233,21 +234,56 @@ export function productMatchesCategory(product: CatalogProduct, categorySlug?: s
   return product.categories.some((category) => category.slug === categorySlug);
 }
 
-/** First published product image for each category (by product sort order). */
+function productBelongsToCategory(product: CatalogProduct, category: CatalogCategorySummary) {
+  return product.categories.some((item) => item.slug === category.slug || item.id === category.id);
+}
+
+/** Cover image candidates for a category, ordered by featured product then product sort order. */
+export function getCategoryCoverCandidates(
+  category: CatalogCategoryForCards,
+  products: CatalogProduct[],
+): string[] {
+  const seen = new Set<string>();
+  const urls: string[] = [];
+
+  const addProductImages = (product: CatalogProduct) => {
+    for (const url of getCatalogProductImages(product)) {
+      if (!url || seen.has(url)) continue;
+      seen.add(url);
+      urls.push(url);
+    }
+  };
+
+  if (category.featured_product_id) {
+    const featured = products.find((product) => product.id === category.featured_product_id);
+    if (featured && productBelongsToCategory(featured, category)) {
+      addProductImages(featured);
+    }
+  }
+
+  for (const product of products) {
+    if (!productBelongsToCategory(product, category)) continue;
+    if (product.id === category.featured_product_id) continue;
+    addProductImages(product);
+  }
+
+  return urls;
+}
+
+/** Category cards with ordered cover fallbacks from published products. */
 export function buildCatalogCategoryCards(
-  categories: CatalogCategorySummary[],
+  categories: CatalogCategoryForCards[],
   products: CatalogProduct[]
 ): CatalogCategoryCard[] {
   return categories.map((category) => {
-    const coverProduct = products.find((product) =>
-      product.categories.some((item) => item.slug === category.slug || item.id === category.id)
-    );
+    const image_urls = getCategoryCoverCandidates(category, products);
 
     return {
       id: category.id,
       slug: category.slug,
       name: category.name,
-      image_url: coverProduct ? getCatalogProductCover(coverProduct) : "",
+      image_url: image_urls[0] ?? "",
+      image_urls,
     };
   });
 }

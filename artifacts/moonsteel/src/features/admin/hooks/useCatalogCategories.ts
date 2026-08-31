@@ -15,6 +15,7 @@ type CategoryInput = {
   description?: string;
   sort_order: number;
   published: boolean;
+  featured_product_id?: string | null;
 };
 
 type UpdateInput = CategoryInput & { id: string };

@@ -839,6 +839,7 @@ export function CatalogProductsTab() {
                           onDrop={(event) => {
                             event.preventDefault();
                             if (hasFileDrag(event)) {
+                              event.stopPropagation();
                               addImageFiles(Array.from(event.dataTransfer.files ?? []));
                               return;
                             }

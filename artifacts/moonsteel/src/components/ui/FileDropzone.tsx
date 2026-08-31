@@ -81,6 +81,7 @@ export function FileDropzone({
       onDrop={(event) => {
         if (!hasFileDrag(event)) return;
         event.preventDefault();
+        event.stopPropagation();
         setIsDragging(false);
         emit(event.dataTransfer.files);
       }}

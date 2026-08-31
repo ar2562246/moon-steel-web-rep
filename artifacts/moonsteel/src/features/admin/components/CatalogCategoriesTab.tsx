@@ -5,7 +5,7 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { slugify } from "@/lib/slugify";
-import { getCatalogCategoryFilterPath } from "@/features/catalog/paths";
+import { getCatalogCategoryFilterPath, getCatalogProductCover } from "@/features/catalog/paths";
 import {
   AdminDetailSkeleton,
   AdminMasterDetail,
@@ -16,6 +16,8 @@ import {
   adminSidebarTitleClass,
 } from "@/features/admin/components/AdminMasterDetail";
 import { useCatalogCategories } from "@/features/admin/hooks/useCatalogCategories";
+import { useCatalogProducts } from "@/features/admin/hooks/useCatalogProducts";
+import { getSupabaseImageUrl } from "@/lib/supabase-storage";
 import type { CatalogCategory } from "@/features/catalog/types";
 
 const initialForm = {
@@ -24,16 +26,34 @@ const initialForm = {
   description: "",
   sort_order: 100,
   published: true,
+  featured_product_id: null as string | null,
 };
 
 export function CatalogCategoriesTab() {
   const { categories, isLoading, isSaving, error, create, update, remove } = useCatalogCategories();
+  const { products } = useCatalogProducts();
   const [form, setForm] = useState(initialForm);
   const [editingCategory, setEditingCategory] = useState<CatalogCategory | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
 
   const canSubmit = useMemo(() => form.name.trim().length > 1, [form.name]);
+
+  const categoryProducts = useMemo(() => {
+    if (!editingCategory) return [];
+    return products
+      .filter((product) => product.categories.some((category) => category.id === editingCategory.id))
+      .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name));
+  }, [editingCategory, products]);
+
+  const selectedFeaturedProduct = useMemo(
+    () => categoryProducts.find((product) => product.id === form.featured_product_id) ?? null,
+    [categoryProducts, form.featured_product_id],
+  );
+
+  const selectedFeaturedCover = selectedFeaturedProduct
+    ? getCatalogProductCover(selectedFeaturedProduct)
+    : "";
 
   const closeEditor = () => {
     setForm(initialForm);
@@ -58,6 +78,7 @@ export function CatalogCategoriesTab() {
       description: category.description ?? "",
       sort_order: category.sort_order,
       published: category.published,
+      featured_product_id: category.featured_product_id ?? null,
     });
     setSlugTouched(true);
     setIsEditorOpen(true);
@@ -67,12 +88,19 @@ export function CatalogCategoriesTab() {
     e.preventDefault();
     if (!canSubmit) return;
 
+    const featuredProductId =
+      form.featured_product_id &&
+      categoryProducts.some((product) => product.id === form.featured_product_id)
+        ? form.featured_product_id
+        : null;
+
     const payload = {
       name: form.name.trim(),
       slug: slugify(form.slug || form.name),
       description: form.description.trim() || undefined,
       sort_order: Number(form.sort_order) || 100,
       published: form.published,
+      featured_product_id: featuredProductId,
     };
 
     const saved = editingCategory
@@ -108,6 +136,9 @@ export function CatalogCategoriesTab() {
         ) : (
           categories.map((category) => {
             const selected = isEditorOpen && editingCategory?.id === category.id;
+            const featuredProduct = category.featured_product_id
+              ? products.find((product) => product.id === category.featured_product_id)
+              : null;
             return (
               <AdminSidebarCard key={category.id} selected={selected} onClick={() => startEdit(category)}>
                 <div className="space-y-1.5 p-3">
@@ -115,6 +146,11 @@ export function CatalogCategoriesTab() {
                   <p className={`${adminSidebarMutedClass(selected)} break-all`}>
                     {getCatalogCategoryFilterPath(category.slug)}
                   </p>
+                  {featuredProduct ? (
+                    <p className={adminSidebarMutedClass(selected)}>
+                      Thumbnail: {featuredProduct.name}
+                    </p>
+                  ) : null}
                   {category.description ? (
                     <p className={adminSidebarMutedClass(selected)}>{category.description}</p>
                   ) : null}
@@ -186,6 +222,52 @@ export function CatalogCategoriesTab() {
           />
           Published on site
         </label>
+
+        {editingCategory ? (
+          <label className="grid gap-1.5 text-sm">
+            <span className="text-muted-foreground">Homepage category thumbnail</span>
+            <select
+              className="layer-1 rounded-md px-3 py-2 text-sm"
+              value={form.featured_product_id ?? ""}
+              onChange={(e) =>
+                setForm((current) => ({
+                  ...current,
+                  featured_product_id: e.target.value || null,
+                }))
+              }
+            >
+              <option value="">Automatic (first product by sort order)</option>
+              {categoryProducts.map((product) => (
+                <option key={product.id} value={product.id}>
+                  {product.name}
+                  {!product.published ? " (draft)" : ""}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-muted-foreground">
+              Choose which product image appears on the homepage category card. Other products in
+              this category are still used as fallbacks if the image fails to load.
+            </p>
+            {categoryProducts.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                Assign products to this category first, then pick a thumbnail product.
+              </p>
+            ) : null}
+            {selectedFeaturedCover ? (
+              <div className="mt-2 overflow-hidden rounded-md border border-border bg-muted">
+                <img
+                  src={getSupabaseImageUrl(selectedFeaturedCover, {
+                    width: 480,
+                    quality: 75,
+                    resize: "contain",
+                  })}
+                  alt={selectedFeaturedProduct?.name ?? "Category thumbnail preview"}
+                  className="mx-auto aspect-[4/3] max-h-40 w-full object-contain p-3"
+                />
+              </div>
+            ) : null}
+          </label>
+        ) : null}
       </form>
     </AdminMasterDetail>
   );

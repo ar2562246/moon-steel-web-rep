@@ -8,6 +8,7 @@ create table if not exists public.catalog_categories (
   description text,
   sort_order int not null default 100,
   published boolean not null default true,
+  featured_product_id uuid references public.catalog_products(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -31,6 +32,7 @@ create table if not exists public.catalog_product_categories (
   primary key (product_id, category_id)
 );
 
+create index if not exists catalog_categories_featured_product_idx on public.catalog_categories (featured_product_id) where featured_product_id is not null;
 create index if not exists catalog_categories_sort_idx on public.catalog_categories (sort_order, created_at);
 create index if not exists catalog_categories_slug_idx on public.catalog_categories (slug);
 create index if not exists catalog_products_sort_idx on public.catalog_products (sort_order, created_at);

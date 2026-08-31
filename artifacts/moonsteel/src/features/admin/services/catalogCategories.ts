@@ -14,6 +14,7 @@ type CategoryPayload = {
   description?: string;
   sort_order: number;
   published: boolean;
+  featured_product_id?: string | null;
 };
 
 function normalizeSlug(slug: string, name: string) {
@@ -32,6 +33,7 @@ export async function createCatalogCategory(payload: CategoryPayload) {
       description: payload.description?.trim() || null,
       sort_order: payload.sort_order,
       published: payload.published,
+      featured_product_id: payload.featured_product_id ?? null,
     })
     .select()
     .single();
@@ -52,6 +54,7 @@ export async function updateCatalogCategory(payload: UpdateCategoryPayload) {
       description: payload.description?.trim() || null,
       sort_order: payload.sort_order,
       published: payload.published,
+      featured_product_id: payload.featured_product_id ?? null,
     })
     .eq("id", payload.id)
     .select()
