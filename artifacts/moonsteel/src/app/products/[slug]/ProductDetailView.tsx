@@ -10,6 +10,8 @@ import type { CatalogProduct } from "@/features/catalog/types";
 import { catalogItem, trackViewItem } from "@/lib/analytics/gtag";
 import { readProductBackLink, type ProductBackLink } from "@/features/catalog/product-back";
 import { ProductBuyForm } from "@/app/products/[slug]/ProductBuyForm";
+import { ProductQuoteForm } from "@/app/products/[slug]/ProductQuoteForm";
+import { quoteSlugForCatalogSlug } from "@/lib/quote/products";
 import { ProductShareBar } from "@/app/products/[slug]/ProductShareBar";
 
 type ProductDetailViewProps = {
@@ -132,6 +134,7 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
               <p className="text-sm text-muted-foreground">{images.length} product photos</p>
             ) : null}
 
+            {quoteSlugForCatalogSlug(product.slug) ? <ProductQuoteForm catalogSlug={product.slug} /> : null}
             <ProductBuyForm product={product} />
           </aside>
         </div>
