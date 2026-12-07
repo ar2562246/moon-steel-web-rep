@@ -16,7 +16,7 @@ describe("quote product links", () => {
   });
   it("allowed slugs", async () => {
     expect(await quoteSlugAllowed(null, "work-table")).toBe(true);
-    expect(await quoteSlugAllowed(null, "wall-shelf")).toBe(false);
+    expect(await quoteSlugAllowed(null, "over-shelf")).toBe(false);
   });
   it("catalog variants start from their preset; an admin link to another configurator drops it", async () => {
     const db = (row: unknown) => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: row, error: null }) }) }) }) }) as never;
