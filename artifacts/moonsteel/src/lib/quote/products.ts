@@ -20,6 +20,11 @@ export const QUOTE_PRODUCTS: Record<string, QuoteLink> = {
   "wall-cabinet-with-sliding-doors": { quote: "wall-cabinet", preset: { doors_enabled: true, door_kind: "sliding" } },
   "wall-cabinet-with-flap-doors": { quote: "wall-cabinet", preset: { doors_enabled: true, door_kind: "flap" } },
   "hand-wash-sink": { quote: "hand-wash-sink" },
+  // 24″ × 24″ × 24″ janitorial sink: a sink table with one bowl, no shelves.
+  "mop-sink": { quote: "sink-table", preset: { length: 610, width: 610, height: 610, under_shelf_enabled: false, over_shelf_enabled: false, sinks: [{ length: 500, width: 500, height: 300 }] } },
+  "wall-shelf": { quote: "wall-shelf" },
+  // 25″ dia × 32″ high with a hinged half-open lid.
+  "stainless-steel-cylindrical-container-25-dia-x-32-height-with-half-open-lid-heavy-duty-hinges": { quote: "waste-bin", preset: { diameter: 635, height: 813, lid_enabled: true, wheel_hardware: "none" } },
   "racks-for-storage": { quote: "storage-rack" },
   "single-tray-trolley": { quote: "tray-trolley", preset: { frame_kind: "single" } },
   "double-tray-trolley": { quote: "tray-trolley", preset: { frame_kind: "double" } },
