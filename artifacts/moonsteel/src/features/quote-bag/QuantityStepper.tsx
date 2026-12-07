@@ -2,11 +2,12 @@
 
 import { Minus, Plus } from "lucide-react";
 
-export function QuantityStepper({ value, onChange, label }: { value: number; onChange: (n: number) => void; label: string }) {
+/** Default height matches the site Button (44px); `compact` matches small buttons (36px) for list rows. */
+export function QuantityStepper({ value, onChange, label, compact = false }: { value: number; onChange: (n: number) => void; label: string; compact?: boolean }) {
   const set = (n: number) => onChange(Math.min(1000, Math.max(1, Math.floor(n) || 1)));
   return (
-    <div className="inline-flex h-9 items-center rounded-lg border border-input" role="group" aria-label={label}>
-      <button type="button" className="flex h-full w-8 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-40" onClick={() => set(value - 1)} disabled={value <= 1} aria-label="Fewer">
+    <div className={`layer-1 inline-flex items-center rounded-lg ${compact ? "h-9" : "h-11"}`} role="group" aria-label={label}>
+      <button type="button" className="flex h-full w-9 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-40" onClick={() => set(value - 1)} disabled={value <= 1} aria-label="Fewer">
         <Minus className="h-3.5 w-3.5" />
       </button>
       <input
@@ -16,7 +17,7 @@ export function QuantityStepper({ value, onChange, label }: { value: number; onC
         onChange={(e) => set(Number(e.target.value))}
         aria-label={`${label} quantity`}
       />
-      <button type="button" className="flex h-full w-8 items-center justify-center text-muted-foreground hover:text-foreground" onClick={() => set(value + 1)} aria-label="More">
+      <button type="button" className="flex h-full w-9 items-center justify-center text-muted-foreground hover:text-foreground" onClick={() => set(value + 1)} aria-label="More">
         <Plus className="h-3.5 w-3.5" />
       </button>
     </div>

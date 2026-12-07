@@ -7,6 +7,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
@@ -22,7 +23,8 @@ type Field = { id: string; kind: "length_mm" | "number" | "select"; label: strin
 type Section = { id: string; title: string; fields: Field[] };
 type Form = { product: string; values: Record<string, unknown>; sections: Section[]; unsupported: boolean };
 
-const selectClass = "flex h-10 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
+/** Radix Select cannot hold an empty value; "none" choices travel as this and are mapped back. */
+const EMPTY = "__none__";
 
 function fieldText(f: Field): string {
   if (f.kind === "select") return f.options?.find((o) => o.value === String(f.value))?.label ?? String(f.value);
@@ -47,16 +49,22 @@ function FieldInput({ field, onChange }: { field: Field; onChange: (id: string, 
         {field.kind === "length_mm" ? " (mm)" : ""}
       </Label>
       {field.kind === "select" ? (
-        <select id={id} className={selectClass} value={String(field.value)} onChange={(e) => onChange(field.id, e.target.value)}>
-          {(field.options ?? []).map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <Select value={String(field.value) || EMPTY} onValueChange={(v) => onChange(field.id, v === EMPTY ? "" : v)}>
+          <SelectTrigger id={id} className="layer-1">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {(field.options ?? []).map((o) => (
+              <SelectItem key={o.value || EMPTY} value={o.value || EMPTY}>
+                {o.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       ) : (
         <Input
           id={id}
+          className="layer-1"
           type="number"
           inputMode="numeric"
           min={0}
@@ -195,7 +203,7 @@ export function ProductQuotePanel({ product, quoteSlug }: { product: CatalogProd
             ))}
           </div>
           {advanced.length ? (
-            <details className="group rounded-lg border border-border">
+            <details className="group layer-1 rounded-lg">
               <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-sm font-medium">
                 Advanced configuration
                 <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
@@ -220,12 +228,12 @@ export function ProductQuotePanel({ product, quoteSlug }: { product: CatalogProd
       {!configurable ? (
         <div className="space-y-1.5">
           <Label htmlFor="quote-details">Notes (optional)</Label>
-          <Textarea id="quote-details" rows={2} value={details} onChange={(e) => (setDetails(e.target.value), setAdded(false))} placeholder="Size, finish or anything else" />
+          <Textarea id="quote-details" className="layer-1" rows={2} value={details} onChange={(e) => (setDetails(e.target.value), setAdded(false))} placeholder="Size, finish or anything else" />
         </div>
       ) : null}
 
       <div className="flex items-end gap-3">
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-1.5">
           <Label>Quantity</Label>
           <QuantityStepper value={quantity} onChange={(n) => (setQuantity(n), setAdded(false))} label={product.name} />
         </div>

@@ -55,7 +55,7 @@ export function ProductQuoteLink({ productId }: { productId: string }) {
 
   const known = products.some((p) => p.slug === linked);
   return (
-    <section className="space-y-2 rounded-lg border border-border p-3">
+    <section className="space-y-4 border-t border-border pt-6">
       <div>
         <h3 className="text-sm font-semibold">Quote configurator</h3>
         <p className="text-xs text-muted-foreground">
@@ -68,7 +68,7 @@ export function ProductQuoteLink({ productId }: { productId: string }) {
         </p>
       ) : (
         <select
-          className="flex h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
+          className="layer-1 flex h-10 w-full rounded-lg px-3 text-sm"
           value={linked}
           disabled={saving}
           onChange={(e) => void save(e.target.value)}

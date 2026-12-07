@@ -33,7 +33,7 @@ export function QuoteBagItemRow({ item, compact, onNavigate }: { item: QuoteBagI
           </ul>
         ) : null}
         <div className="flex items-center justify-between gap-2">
-          <QuantityStepper value={item.quantity} onChange={(quantity) => update(item.id, { quantity })} label={item.name} />
+          <QuantityStepper value={item.quantity} onChange={(quantity) => update(item.id, { quantity })} label={item.name} compact />
           <Link href={`${item.path}?edit=${encodeURIComponent(item.id)}#quote`} onClick={onNavigate} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
             <Pencil className="h-3 w-3" /> Edit
           </Link>
