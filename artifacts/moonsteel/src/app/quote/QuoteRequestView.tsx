@@ -10,6 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { trackGenerateLead } from "@/lib/analytics/gtag";
 import { QuoteBagItemRow } from "@/features/quote-bag/QuoteBagItemRow";
+import { UnitSwitcher } from "@/features/quote-bag/UnitSwitcher";
 import { useQuoteBag } from "@/features/quote-bag/QuoteBagProvider";
 
 type Sent = { reference: string; items: { product: string; description: string; quantity: number }[] };
@@ -137,9 +138,12 @@ export function QuoteRequestView() {
                   {items.length} {items.length === 1 ? "product" : "products"} · {count} {count === 1 ? "item" : "items"}
                 </p>
               </div>
-              <Link href="/products" className="text-sm text-primary hover:underline">
-                Add more products
-              </Link>
+              <div className="flex items-center gap-3">
+                <UnitSwitcher />
+                <Link href="/products" className="text-sm text-primary hover:underline">
+                  Add more products
+                </Link>
+              </div>
             </div>
             <ul className="divide-y divide-border">
               {items.map((item) => (

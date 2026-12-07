@@ -1,3 +1,5 @@
+import type { SpecSection } from "@/features/quote-bag/spec";
+
 /** One product in the visitor's quote bag. Kept in the browser only until the request is sent. */
 export type QuoteBagItem = {
   id: string;
@@ -10,8 +12,10 @@ export type QuoteBagItem = {
   quoteSlug?: string;
   /** Configurator values exactly as the quote service returned them. */
   values?: Record<string, unknown>;
-  /** Short lines shown in the bag, e.g. "Length: 1500 mm". */
+  /** Short lines shown in the bag, e.g. "Length: 1500 mm" (millimetres; used when `spec` is absent). */
   summary: string[];
+  /** The full configuration, shown in the visitor's unit. */
+  spec?: SpecSection[];
   /** Visitor's note for products added as listed. */
   details?: string;
   quantity: number;
@@ -36,7 +40,7 @@ export function parseStoredBag(raw: string | null): QuoteBagItem[] {
           typeof (x as QuoteBagItem).name === "string" &&
           Array.isArray((x as QuoteBagItem).summary)
       )
-      .map((x) => ({ ...x, quantity: Math.min(1000, Math.max(1, Math.floor(Number(x.quantity) || 1))) }))
+      .map((x) => ({ ...x, spec: Array.isArray(x.spec) ? x.spec : undefined, quantity: Math.min(1000, Math.max(1, Math.floor(Number(x.quantity) || 1))) }))
       .slice(0, MAX_BAG_ITEMS);
   } catch {
     return [];

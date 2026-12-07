@@ -5,10 +5,14 @@ import { Pencil, Trash2 } from "lucide-react";
 import { QuantityStepper } from "@/features/quote-bag/QuantityStepper";
 import { useQuoteBag } from "@/features/quote-bag/QuoteBagProvider";
 import type { QuoteBagItem } from "@/features/quote-bag/types";
+import { specLines } from "@/features/quote-bag/spec";
+import { useLengthUnit } from "@/features/quote-bag/useLengthUnit";
 
-export function QuoteBagItemRow({ item, compact, onNavigate }: { item: QuoteBagItem; compact?: boolean; onNavigate?: () => void }) {
+/** One product in the quote list, with its whole configuration (one line per part) in the visitor's unit. */
+export function QuoteBagItemRow({ item, onNavigate }: { item: QuoteBagItem; compact?: boolean; onNavigate?: () => void }) {
   const { update, remove } = useQuoteBag();
-  const lines = compact ? item.summary.slice(0, 3) : item.summary;
+  const [unit] = useLengthUnit();
+  const lines = item.spec?.length ? specLines(item.spec, unit) : item.summary;
   return (
     <li className="flex gap-3 py-3">
       {item.image ? (
@@ -29,7 +33,6 @@ export function QuoteBagItemRow({ item, compact, onNavigate }: { item: QuoteBagI
             {lines.map((l, i) => (
               <li key={i}>{l}</li>
             ))}
-            {compact && item.summary.length > 3 ? <li>+ {item.summary.length - 3} more</li> : null}
           </ul>
         ) : null}
         <div className="flex items-center justify-between gap-2">

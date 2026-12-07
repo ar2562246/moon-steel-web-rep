@@ -15,7 +15,9 @@ import { createSupabasePublicClient, hasSupabaseServerEnv } from "@/lib/supabase
 import { breadcrumbJsonLd, catalogProductJsonLd } from "@/lib/json-ld";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSiteUrl } from "@/lib/site";
-import { loadQuoteLink } from "@/lib/quote/products";
+import { loadQuoteLink, type QuoteLink } from "@/lib/quote/products";
+import { callQuoteService, quoteServiceConfigured } from "@/lib/quote/service";
+import type { Form } from "@/app/products/[slug]/ProductQuotePanel";
 import { publicDb } from "@/lib/quote/public-db";
 
 const siteUrl = getSiteUrl();
@@ -26,6 +28,22 @@ export const revalidate = 3600;
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
+
+/**
+ * The starting quote form, built with the page (kept as long as the page) so options show at once.
+ * Null when the quote service is unreachable: the panel then loads it in the browser.
+ */
+async function initialQuoteForm(link: QuoteLink | null): Promise<Form | null> {
+  if (!link || !quoteServiceConfigured()) return null;
+  const { status, json } = await callQuoteService(
+    "/api/website-quote/form",
+    { productSlug: link.quote, change: link.preset && Object.keys(link.preset).length ? link.preset : undefined },
+    null,
+    { revalidate: 3600 }
+  );
+  const form = (json as { form?: Form } | null)?.form;
+  return status === 200 && form ? form : null;
+}
 
 async function resolveProduct(slug: string) {
   if (hasSupabaseServerEnv()) {
@@ -102,6 +120,7 @@ export default async function CatalogProductPage({ params }: PageProps) {
   if (!product) notFound();
 
   const quoteLink = await loadQuoteLink(publicDb(), product);
+  const quoteForm = await initialQuoteForm(quoteLink);
   const images = getCatalogProductImages(product).map((url) => toAbsoluteCatalogImageUrl(url, siteUrl));
 
   const jsonLd = catalogProductJsonLd({
@@ -136,7 +155,7 @@ export default async function CatalogProductPage({ params }: PageProps) {
               ],
         )}
       />
-      <ProductDetailView product={product} quoteSlug={quoteLink?.quote ?? null} quotePreset={quoteLink?.preset} />
+      <ProductDetailView product={product} quoteSlug={quoteLink?.quote ?? null} quotePreset={quoteLink?.preset} quoteForm={quoteForm} />
       <Footer />
       <WhatsAppButton />
     </>

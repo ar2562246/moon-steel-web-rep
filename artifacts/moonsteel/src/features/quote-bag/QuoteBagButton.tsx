@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { UnitSwitcher } from "@/features/quote-bag/UnitSwitcher";
 import { QuoteBagItemRow } from "@/features/quote-bag/QuoteBagItemRow";
 import { useQuoteBag } from "@/features/quote-bag/QuoteBagProvider";
 
@@ -34,6 +35,7 @@ export function QuoteBagButton() {
           <SheetHeader>
             <SheetTitle>Your quote list</SheetTitle>
             <SheetDescription>Add everything you need, then send one request. We reply with a quote by email.</SheetDescription>
+            {items.length ? <UnitSwitcher className="mt-2 self-start" /> : null}
           </SheetHeader>
           {items.length === 0 ? (
             <p className="py-8 text-sm text-muted-foreground">Nothing added yet. Open a product and choose Add to quote.</p>

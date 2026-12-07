@@ -10,7 +10,7 @@ import type { CatalogProduct } from "@/features/catalog/types";
 import { catalogItem, trackViewItem } from "@/lib/analytics/gtag";
 import { readProductBackLink, type ProductBackLink } from "@/features/catalog/product-back";
 import { Suspense } from "react";
-import { ProductQuotePanel } from "@/app/products/[slug]/ProductQuotePanel";
+import { ProductQuotePanel, type Form } from "@/app/products/[slug]/ProductQuotePanel";
 import { ProductShareBar } from "@/app/products/[slug]/ProductShareBar";
 
 type ProductDetailViewProps = {
@@ -19,6 +19,7 @@ type ProductDetailViewProps = {
   quoteSlug?: string | null;
   /** Starting choices for this catalog variant (see QUOTE_PRODUCTS). */
   quotePreset?: Record<string, unknown>;
+  quoteForm?: Form | null;
 };
 
 function defaultBackLink(isGreaseTrap: boolean): ProductBackLink {
@@ -83,7 +84,7 @@ function QuoteJumpButton({ className }: { className?: string }) {
   );
 }
 
-export function ProductDetailView({ product, quoteSlug = null, quotePreset }: ProductDetailViewProps) {
+export function ProductDetailView({ product, quoteSlug = null, quotePreset, quoteForm = null }: ProductDetailViewProps) {
   const images = useLiveProductImages(product.slug, product);
   const isGreaseTrap = product.categories.some((category) => category.slug === "grease-traps");
   const [backLink, setBackLink] = useState<ProductBackLink>(() => defaultBackLink(isGreaseTrap));
@@ -138,7 +139,7 @@ export function ProductDetailView({ product, quoteSlug = null, quotePreset }: Pr
             ) : null}
 
             <Suspense fallback={null}>
-              <ProductQuotePanel product={product} quoteSlug={quoteSlug} preset={quotePreset} />
+              <ProductQuotePanel product={product} quoteSlug={quoteSlug} preset={quotePreset} initialForm={quoteForm} />
             </Suspense>
           </aside>
         </div>

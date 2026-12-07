@@ -17,36 +17,29 @@ import type { CatalogProduct } from "@/features/catalog/types";
 import { QuantityStepper } from "@/features/quote-bag/QuantityStepper";
 import { useQuoteBag } from "@/features/quote-bag/QuoteBagProvider";
 import type { QuoteBagItem } from "@/features/quote-bag/types";
+import { specFromForm, specLines } from "@/features/quote-bag/spec";
+import { UnitSwitcher } from "@/features/quote-bag/UnitSwitcher";
+import { useLengthUnit } from "@/features/quote-bag/useLengthUnit";
+import { fromMm, toMm, UNIT_LABEL, type LengthUnit } from "@/lib/quote/units";
 
 type Option = { value: string; label: string };
 type Field = { id: string; kind: "length_mm" | "number" | "select"; label: string; value: string | number; options?: Option[]; error?: string };
 type Section = { id: string; title: string; fields: Field[] };
-type Form = { product: string; values: Record<string, unknown>; sections: Section[]; unsupported: boolean };
+export type Form = { product: string; values: Record<string, unknown>; sections: Section[]; unsupported: boolean };
 
 /** Radix Select cannot hold an empty value; "none" choices travel as this and are mapped back. */
 const EMPTY = "__none__";
 
-function fieldText(f: Field): string {
-  if (f.kind === "select") return f.options?.find((o) => o.value === String(f.value))?.label ?? String(f.value);
-  return f.kind === "length_mm" ? `${f.value} mm` : String(f.value);
-}
-
-/** Bag summary: every basic field, then advanced fields the visitor changed from the defaults. */
-function summarize(form: Form, defaults: Form | null): string[] {
-  const [basic, ...advanced] = form.sections;
-  const initial = new Map((defaults?.sections ?? []).flatMap((s) => s.fields.map((f) => [f.id, String(f.value)] as const)));
-  const lines = (basic?.fields ?? []).map((f) => `${f.label}: ${fieldText(f)}`);
-  for (const s of advanced) for (const f of s.fields) if (initial.get(f.id) !== String(f.value)) lines.push(`${s.title.toLowerCase() === f.label.toLowerCase() ? "" : `${s.title} · `}${f.label}: ${fieldText(f)}`);
-  return lines;
-}
-
-function FieldInput({ field, onChange }: { field: Field; onChange: (id: string, v: string | number) => void }) {
+function FieldInput({ field, unit, onChange }: { field: Field; unit: LengthUnit; onChange: (id: string, v: string | number) => void }) {
   const id = `cfg-${field.id}`;
+  const isLength = field.kind === "length_mm";
+  // Lengths are shown and typed in the visitor's unit and sent in millimetres.
+  const shown = isLength ? fromMm(Number(field.value), unit) : Number(field.value);
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>
         {field.label}
-        {field.kind === "length_mm" ? " (mm)" : ""}
+        {isLength ? ` (${UNIT_LABEL[unit]})` : ""}
       </Label>
       {field.kind === "select" ? (
         <Select value={String(field.value) || EMPTY} onValueChange={(v) => onChange(field.id, v === EMPTY ? "" : v)}>
@@ -66,13 +59,16 @@ function FieldInput({ field, onChange }: { field: Field; onChange: (id: string, 
           id={id}
           className="layer-1"
           type="number"
-          inputMode="numeric"
+          inputMode={isLength && unit !== "mm" ? "decimal" : "numeric"}
+          step="any"
           min={0}
-          defaultValue={Number(field.value)}
-          key={`${field.id}-${field.value}`}
+          defaultValue={shown}
+          key={`${field.id}-${field.value}-${unit}`}
           onBlur={(e) => {
-            const n = Number(e.target.value);
-            if (Number.isFinite(n) && n !== Number(field.value)) onChange(field.id, n);
+            const typed = Number(e.target.value);
+            if (!Number.isFinite(typed) || typed === shown) return;
+            const n = isLength ? toMm(typed, unit) : typed;
+            if (n !== Number(field.value)) onChange(field.id, n);
           }}
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), (e.target as HTMLInputElement).blur())}
         />
@@ -87,16 +83,27 @@ function FieldInput({ field, onChange }: { field: Field; onChange: (id: string, 
  * with sensible defaults, then Add to quote. Products without a configurator are added as listed.
  * No prices are shown: we review each request and email a quote.
  */
-export function ProductQuotePanel({ product, quoteSlug, preset }: { product: CatalogProduct; quoteSlug: string | null; preset?: Record<string, unknown> }) {
+export function ProductQuotePanel({
+  product,
+  quoteSlug,
+  preset,
+  initialForm,
+}: {
+  product: CatalogProduct;
+  quoteSlug: string | null;
+  preset?: Record<string, unknown>;
+  /** The starting form, built with the page so options show at once (null: load it here). */
+  initialForm?: Form | null;
+}) {
   const bag = useQuoteBag();
   const { toast } = useToast();
   const router = useRouter();
   const editId = useSearchParams()?.get("edit") ?? null;
   const editing = useMemo(() => (editId ? bag.items.find((x) => x.id === editId && x.catalogSlug === product.slug) ?? null : null), [editId, bag.items, product.slug]);
 
-  const [form, setForm] = useState<Form | null>(null);
-  const [defaults, setDefaults] = useState<Form | null>(null);
-  const [configurable, setConfigurable] = useState(Boolean(quoteSlug));
+  const [unit] = useLengthUnit();
+  const [form, setForm] = useState<Form | null>(initialForm && !initialForm.unsupported ? initialForm : null);
+  const [configurable, setConfigurable] = useState(Boolean(quoteSlug) && !initialForm?.unsupported);
   const [quantity, setQuantity] = useState(1);
   const [details, setDetails] = useState("");
   const [added, setAdded] = useState(false);
@@ -133,12 +140,12 @@ export function ProductQuotePanel({ product, quoteSlug, preset }: { product: Cat
     setQuantity(editing?.quantity ?? 1);
     setDetails(editing?.details ?? "");
     if (!quoteSlug) return;
-    // A catalog variant starts from its preset (e.g. no undershelf); an edited item from its saved values.
-    void load(undefined, preset && Object.keys(preset).length ? preset : undefined).then((fresh) => {
-      setDefaults(fresh);
-      if (editing?.values) void load(editing.values);
-    });
-  }, [quoteSlug, editing, load, preset]);
+    // An edited item opens with its saved values; a new one with the form built with the page, else
+    // its preset (e.g. no undershelf) is loaded here.
+    if (editing?.values) void load(editing.values);
+    else if (initialForm && !initialForm.unsupported) setForm(initialForm);
+    else void load(undefined, preset && Object.keys(preset).length ? preset : undefined);
+  }, [quoteSlug, editing, load, preset, initialForm]);
 
   const change = (id: string, value: string | number) => {
     if (!form) return;
@@ -158,7 +165,7 @@ export function ProductQuotePanel({ product, quoteSlug, preset }: { product: Cat
       path: product.path,
       quantity,
       ...(configurable && form && quoteSlug
-        ? { quoteSlug, values: form.values, summary: summarize(form, defaults) }
+        ? { quoteSlug, values: form.values, spec: specFromForm(form), summary: specLines(specFromForm(form), "mm") }
         : { summary: details.trim() ? [details.trim()] : ["As listed"], details: details.trim() || undefined }),
     };
     if (editing) {
@@ -184,11 +191,16 @@ export function ProductQuotePanel({ product, quoteSlug, preset }: { product: Cat
   }
 
   const [basic, ...advanced] = form?.sections ?? [];
+  const sizeFields = basic?.fields.filter((f) => f.kind === "length_mm") ?? [];
+  const otherBasic = basic?.fields.filter((f) => f.kind !== "length_mm") ?? [];
 
   return (
     <div id="quote" className="scroll-mt-28 space-y-4">
       <div className="space-y-1">
-        <h2 className="text-sm font-semibold text-foreground">{editing ? "Edit item in your quote" : "Request a quote"}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-foreground">{editing ? "Edit item in your quote" : "Request a quote"}</h2>
+          {configurable ? <UnitSwitcher /> : null}
+        </div>
         <p className="text-xs text-muted-foreground">
           {configurable ? "Choose the size. Other options use our standard build unless you change them." : "Add this product to your quote list. Add more products, then send one request."}
         </p>
@@ -198,11 +210,31 @@ export function ProductQuotePanel({ product, quoteSlug, preset }: { product: Cat
 
       {configurable && basic ? (
         <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            {basic.fields.map((f) => (
-              <FieldInput key={f.id} field={f} onChange={change} />
-            ))}
-          </div>
+          {/* Length, width and height side by side; other main choices below. */}
+          {sizeFields.length ? (
+            <div className={sizeFields.length >= 3 ? "grid grid-cols-3 gap-2" : "grid grid-cols-2 gap-2"}>
+              {sizeFields.map((f) => (
+                <FieldInput key={f.id} field={f} unit={unit} onChange={change} />
+              ))}
+            </div>
+          ) : null}
+          {otherBasic.length ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {otherBasic.map((f) => (
+                <FieldInput key={f.id} field={f} unit={unit} onChange={change} />
+              ))}
+            </div>
+          ) : null}
+          {advanced.length ? (
+            <div className="space-y-1.5 rounded-lg border border-border px-3 py-2.5" aria-live="polite">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Your selected options</p>
+              <ul className="space-y-0.5 text-xs text-foreground">
+                {specLines(specFromForm({ sections: advanced }), unit, { sizeFirst: false }).map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {advanced.length ? (
             <details className="group layer-1 rounded-lg">
               <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-sm font-medium">
@@ -215,7 +247,7 @@ export function ProductQuotePanel({ product, quoteSlug, preset }: { product: Cat
                     <legend className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{s.title}</legend>
                     <div className="grid gap-3 sm:grid-cols-2">
                       {s.fields.map((f) => (
-                        <FieldInput key={f.id} field={f} onChange={change} />
+                        <FieldInput key={f.id} field={f} unit={unit} onChange={change} />
                       ))}
                     </div>
                   </fieldset>
