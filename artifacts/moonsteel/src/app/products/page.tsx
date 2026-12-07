@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import { Footer } from "@/components/layout/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
@@ -16,7 +17,7 @@ type PageProps = {
   searchParams: Promise<{ category?: string }>;
 };
 
-async function resolveCatalog(categorySlug?: string) {
+async function loadCatalog(categorySlug?: string) {
   if (hasSupabaseServerEnv()) {
     try {
       const supabase = createSupabasePublicClient();
@@ -37,6 +38,15 @@ async function resolveCatalog(categorySlug?: string) {
     categories: defaultCatalogCategories,
   };
 }
+
+/**
+ * The page reads ?category=, so it renders on every visit. Cache the catalog for an hour
+ * (like the product pages) so a visit is not 4 Supabase queries (metadata + page).
+ */
+const resolveCatalog = unstable_cache(async (categorySlug?: string) => loadCatalog(categorySlug), ["products-catalog"], {
+  revalidate: 3600,
+  tags: ["catalog"],
+});
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const { category } = await searchParams;
