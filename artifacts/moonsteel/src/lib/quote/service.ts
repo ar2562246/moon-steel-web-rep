@@ -7,8 +7,17 @@ export function quoteServiceConfigured(): boolean {
   return Boolean(process.env.QUOTE_SERVICE_URL && process.env.QUOTE_SERVICE_KEY && process.env.QUOTE_COMPANY_ID);
 }
 
+/**
+ * Base address without a trailing slash. A public http:// address is sent as https://: the http→https
+ * redirect would drop the Authorization header and every request would be refused.
+ */
+export function serviceBase(raw: string | undefined): string {
+  const url = (raw ?? "").trim().replace(/\/+$/, "");
+  return /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(url) ? url : url.replace(/^http:\/\//i, "https://");
+}
+
 export async function callQuoteService(path: "/api/website-quote" | "/api/website-quote/form" | "/api/website-quote/products", body: unknown, forwardedFor?: string | null): Promise<{ status: number; json: unknown }> {
-  const base = (process.env.QUOTE_SERVICE_URL ?? "").replace(/\/$/, "");
+  const base = serviceBase(process.env.QUOTE_SERVICE_URL);
   try {
     const res = await fetch(`${base}${path}`, {
       method: "POST",
