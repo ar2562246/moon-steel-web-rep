@@ -170,11 +170,11 @@ export function QuoteRequestView() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="q-company">Company</Label>
-                <Input className="layer-1" id="q-company" name="company" autoComplete="organization" placeholder="Optional" />
+                <Input className="layer-1" id="q-company" name="company" required minLength={2} autoComplete="organization" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="q-city">City / delivery</Label>
-                <Input className="layer-1" id="q-city" name="city" placeholder="Optional" />
+                <Input className="layer-1" id="q-city" name="city" required minLength={2} autoComplete="address-level2" />
               </div>
             </div>
             <div className="space-y-1.5">

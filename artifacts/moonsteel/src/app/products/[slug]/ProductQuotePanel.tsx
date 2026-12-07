@@ -22,6 +22,8 @@ import { UnitSwitcher } from "@/features/quote-bag/UnitSwitcher";
 import { useLengthUnit } from "@/features/quote-bag/useLengthUnit";
 import { fromMm, toMm, UNIT_LABEL, type LengthUnit } from "@/lib/quote/units";
 import { catalogSpecLines } from "@/lib/quote/plain";
+import { presetActive, presetsFor, presetWith, type SizePreset } from "@/lib/quote/size-presets";
+import { cn } from "@/lib/utils";
 
 type Option = { value: string; label: string };
 type Field = { id: string; kind: "length_mm" | "number" | "select"; label: string; value: string | number; options?: Option[]; error?: string };
@@ -155,6 +157,14 @@ export function ProductQuotePanel({
     void load(form.values, { [id]: value });
   };
 
+  /** A "Common sizes" button: all its sizes at once, then the form rules run as for a typed change. */
+  const applySize = (preset: SizePreset) => {
+    if (!form) return;
+    setAdded(false);
+    setForm({ ...form, sections: form.sections.map((s) => ({ ...s, fields: s.fields.map((f) => (f.id in preset ? { ...f, value: preset[f.id]! } : f)) })) });
+    void load(form.values, { ...presetWith(product.slug, preset), ...preset });
+  };
+
   const hasErrors = form?.sections.some((s) => s.fields.some((f) => f.error)) ?? false;
   const waiting = configurable && !form;
 
@@ -198,6 +208,11 @@ export function ProductQuotePanel({
   const [basic, ...advanced] = form?.sections ?? [];
   const sizeFields = basic?.fields.filter((f) => f.kind === "length_mm") ?? [];
   const otherBasic = basic?.fields.filter((f) => f.kind !== "length_mm") ?? [];
+  const sizePresets = presetsFor(quoteSlug, sizeFields.map((f) => f.id), product.slug);
+  /** "48 × 24 × 34 in", in the form's size order and the visitor's unit (inches to the half, as sizes are whole mm). */
+  const presetLength = (mm: number) => (unit === "in" ? Math.round((mm / 25.4) * 2) / 2 : fromMm(mm, unit));
+  const sizeLabel = (p: SizePreset) =>
+    `${sizeFields.filter((f) => f.id in p).map((f) => presetLength(p[f.id]!)).join(" × ")} ${UNIT_LABEL[unit]}`;
 
   return (
     <div id="quote" className="scroll-mt-28 space-y-4">
@@ -215,6 +230,30 @@ export function ProductQuotePanel({
 
       {configurable && basic ? (
         <div className="space-y-4">
+          {sizePresets.length ? (
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">Common sizes</p>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Common sizes">
+                {sizePresets.map((p) => {
+                  const on = form ? presetActive(p, form.values) : false;
+                  return (
+                    <button
+                      key={JSON.stringify(p)}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => applySize(p)}
+                      className={cn(
+                        "min-h-7 rounded border px-2 text-xs font-medium tabular-nums transition-colors",
+                        on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary hover:text-foreground"
+                      )}
+                    >
+                      {sizeLabel(p)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
           {/* Length, width and height side by side; other main choices below. */}
           {sizeFields.length ? (
             <div className={sizeFields.length >= 3 ? "grid grid-cols-3 gap-2" : "grid grid-cols-2 gap-2"}>

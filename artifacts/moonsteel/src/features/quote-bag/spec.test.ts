@@ -37,6 +37,24 @@ describe("spec lines", () => {
     expect(specLines(spec.slice(1), "mm", { sizeFirst: false })[0]).toBe("Under shelf: Yes · Qty 1");
     const off = specFromForm({ sections: [{ title: "Back splash", fields: [{ label: "Location", kind: "select", value: "none", options: [{ value: "none", label: "No" }] }, { label: "Size", kind: "length_mm", value: 0 }] }] });
     expect(specLines(off, "mm", { sizeFirst: false })).toEqual(["Back splash: No"]);
+    // Sink bowls are list rows: the section is never "No" because "Fill top with sink" is No.
+    const yesNo = [{ value: "no", label: "No" }, { value: "yes", label: "Yes" }];
+    const sinks = specFromForm({
+      sections: [
+        {
+          title: "Sinks",
+          fields: [
+            { id: "fill_top_with_sink", label: "Fill Top With Sink", kind: "select", value: "no", options: yesNo },
+            { id: "list:sinks:0:length", label: "Sink L", kind: "length_mm", value: 500 },
+            { id: "list:sinks:0:width", label: "Sink W", kind: "length_mm", value: 500 },
+            { id: "list:sinks:0:height", label: "Sink H", kind: "length_mm", value: 300 },
+            { id: "list:sinks:0:thickness", label: "Sink thickness", kind: "select", value: "1.2", options: [{ value: "1.2", label: "1.2 mm" }] },
+            { id: "list:sinks:0:qty", label: "Qty", kind: "number", value: 1 },
+          ],
+        },
+      ],
+    });
+    expect(specLines(sinks, "mm", { sizeFirst: false })).toEqual(["Sinks: 500 × 500 × 300 mm · 1.2 mm · Qty 1"]);
   });
   it("stored items keep their spec; a bad spec is dropped", () => {
     const base = { id: "a", catalogSlug: "x", name: "X", path: "/p", summary: [], quantity: 1 };

@@ -27,8 +27,8 @@ const Body = z.object({
     name: z.string().trim().min(2).max(160),
     email: z.string().trim().email().max(200),
     phone: z.string().trim().min(10).max(40),
-    company: z.string().trim().max(160).optional(),
-    city: z.string().trim().max(80).optional(),
+    company: z.string().trim().min(2).max(160),
+    city: z.string().trim().min(2).max(80),
   }),
   message: z.string().trim().max(2000).optional(),
   /** Hidden field: empty for people. */
