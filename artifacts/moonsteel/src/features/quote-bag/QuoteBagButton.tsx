@@ -21,12 +21,12 @@ export function QuoteBagButton() {
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
-          className="fixed bottom-24 right-6 z-50 flex h-14 items-center gap-2 rounded-full bg-primary px-5 text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 md:transition-transform md:hover:scale-105"
+          className="fixed bottom-24 right-6 z-50 flex h-12 items-center gap-2 rounded bg-primary px-4 text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 md:transition-transform md:hover:scale-105"
           aria-label={`Quote list, ${count} items`}
         >
           <ClipboardList className="h-5 w-5" />
           <span className="text-sm font-semibold">Quote</span>
-          <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-background px-1.5 text-xs font-bold text-foreground">{count}</span>
+          <span className="flex h-6 min-w-6 items-center justify-center rounded bg-background px-1.5 text-xs font-bold text-foreground">{count}</span>
         </button>
       ) : null}
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
