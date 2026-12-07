@@ -7,7 +7,7 @@ export function quoteServiceConfigured(): boolean {
   return Boolean(process.env.QUOTE_SERVICE_URL && process.env.QUOTE_SERVICE_KEY && process.env.QUOTE_COMPANY_ID);
 }
 
-export async function callQuoteService(path: "/api/website-quote" | "/api/website-quote/form", body: unknown, forwardedFor?: string | null): Promise<{ status: number; json: unknown }> {
+export async function callQuoteService(path: "/api/website-quote" | "/api/website-quote/form" | "/api/website-quote/products", body: unknown, forwardedFor?: string | null): Promise<{ status: number; json: unknown }> {
   const base = (process.env.QUOTE_SERVICE_URL ?? "").replace(/\/$/, "");
   try {
     const res = await fetch(`${base}${path}`, {

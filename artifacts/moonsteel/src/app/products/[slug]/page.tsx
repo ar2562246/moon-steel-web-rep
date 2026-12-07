@@ -15,6 +15,8 @@ import { createSupabasePublicClient, hasSupabaseServerEnv } from "@/lib/supabase
 import { breadcrumbJsonLd, catalogProductJsonLd } from "@/lib/json-ld";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSiteUrl } from "@/lib/site";
+import { loadQuoteSlug } from "@/lib/quote/products";
+import { publicDb } from "@/lib/quote/public-db";
 
 const siteUrl = getSiteUrl();
 
@@ -99,6 +101,7 @@ export default async function CatalogProductPage({ params }: PageProps) {
   const product = await resolveProduct(slug);
   if (!product) notFound();
 
+  const quoteSlug = await loadQuoteSlug(publicDb(), product);
   const images = getCatalogProductImages(product).map((url) => toAbsoluteCatalogImageUrl(url, siteUrl));
 
   const jsonLd = catalogProductJsonLd({
@@ -133,7 +136,7 @@ export default async function CatalogProductPage({ params }: PageProps) {
               ],
         )}
       />
-      <ProductDetailView product={product} />
+      <ProductDetailView product={product} quoteSlug={quoteSlug} />
       <Footer />
       <WhatsAppButton />
     </>

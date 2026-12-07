@@ -9,13 +9,14 @@ import { useLiveProductImages } from "@/features/catalog/useLiveProductImages";
 import type { CatalogProduct } from "@/features/catalog/types";
 import { catalogItem, trackViewItem } from "@/lib/analytics/gtag";
 import { readProductBackLink, type ProductBackLink } from "@/features/catalog/product-back";
-import { ProductBuyForm } from "@/app/products/[slug]/ProductBuyForm";
-import { ProductQuoteForm } from "@/app/products/[slug]/ProductQuoteForm";
-import { quoteSlugForCatalogSlug } from "@/lib/quote/products";
+import { Suspense } from "react";
+import { ProductQuotePanel } from "@/app/products/[slug]/ProductQuotePanel";
 import { ProductShareBar } from "@/app/products/[slug]/ProductShareBar";
 
 type ProductDetailViewProps = {
   product: CatalogProduct;
+  /** Configurator linked to this product, if any. */
+  quoteSlug?: string | null;
 };
 
 function defaultBackLink(isGreaseTrap: boolean): ProductBackLink {
@@ -66,21 +67,21 @@ function CategoryPills({ product }: { product: CatalogProduct }) {
   );
 }
 
-function BuyJumpButton({ className }: { className?: string }) {
+function QuoteJumpButton({ className }: { className?: string }) {
   return (
     <a
-      href="#buy"
+      href="#quote"
       className={
         className ??
         "inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
       }
     >
-      Buy
+      Request a quote
     </a>
   );
 }
 
-export function ProductDetailView({ product }: ProductDetailViewProps) {
+export function ProductDetailView({ product, quoteSlug = null }: ProductDetailViewProps) {
   const images = useLiveProductImages(product.slug, product);
   const isGreaseTrap = product.categories.some((category) => category.slug === "grease-traps");
   const [backLink, setBackLink] = useState<ProductBackLink>(() => defaultBackLink(isGreaseTrap));
@@ -110,7 +111,7 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
                 </h1>
                 <ProductShareBar product={product} className="mt-0.5" />
               </div>
-              <BuyJumpButton />
+              <QuoteJumpButton />
             </div>
 
             <div className="space-y-3">
@@ -134,8 +135,9 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
               <p className="text-sm text-muted-foreground">{images.length} product photos</p>
             ) : null}
 
-            {quoteSlugForCatalogSlug(product.slug) ? <ProductQuoteForm catalogSlug={product.slug} /> : null}
-            <ProductBuyForm product={product} />
+            <Suspense fallback={null}>
+              <ProductQuotePanel product={product} quoteSlug={quoteSlug} />
+            </Suspense>
           </aside>
         </div>
       </div>
