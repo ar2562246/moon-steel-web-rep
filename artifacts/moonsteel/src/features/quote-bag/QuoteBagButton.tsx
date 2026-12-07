@@ -18,19 +18,19 @@ export function QuoteBagButton() {
   return (
     <>
       {items.length > 0 && !hidden ? (
-        <button
+        <Button
           type="button"
           onClick={() => setDrawerOpen(true)}
-          className="fixed bottom-24 right-6 z-50 flex h-12 items-center gap-2 rounded bg-primary px-4 text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 md:transition-transform md:hover:scale-105"
+          className="fixed bottom-24 right-6 z-50 h-12 px-4"
           aria-label={`Quote list, ${count} items`}
         >
           <ClipboardList className="h-5 w-5" />
           <span className="text-sm font-semibold">Quote</span>
           <span className="flex h-6 min-w-6 items-center justify-center rounded bg-background px-1.5 text-xs font-bold text-foreground">{count}</span>
-        </button>
+        </Button>
       ) : null}
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="right" className="flex w-full flex-col sm:max-w-md">
+        <SheetContent side="right" className="tesla-theme flex w-full flex-col sm:max-w-md">
           <SheetHeader>
             <SheetTitle>Your quote list</SheetTitle>
             <SheetDescription>Add everything you need, then send one request. We reply with a quote by email.</SheetDescription>

@@ -61,8 +61,8 @@ export default function RootLayout({
             <div className="tesla-theme min-h-screen bg-background">
               <Header />
               {children}
+              <QuoteBagButton />
             </div>
-            <QuoteBagButton />
           </QuoteBagProvider>
         </AuthProvider>
         <Toaster />
