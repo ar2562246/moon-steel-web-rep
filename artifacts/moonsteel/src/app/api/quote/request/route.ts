@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getCatalogProductBySlug } from "@/features/catalog/queries";
 import { callQuoteService, quoteServiceConfigured } from "@/lib/quote/service";
 import { quoteSlugAllowed } from "@/lib/quote/products";
+import { plainDetails } from "@/lib/quote/plain";
 import { publicDb } from "@/lib/quote/public-db";
 import { getSiteUrl } from "@/lib/site";
 
@@ -51,12 +52,12 @@ export async function POST(request: Request) {
       items.push({ productSlug: item.quoteSlug, values: item.values, quantity: item.quantity });
       continue;
     }
-    // Plain product: the name and reference come from the catalog, not the browser.
+    // Plain product: name, reference and description come from the catalog, not the browser.
     const product = db ? await getCatalogProductBySlug(db, item.catalogSlug).catch(() => null) : null;
     items.push({
       name: product?.name ?? item.name,
       reference: [product?.sku, `${site}/products/${item.catalogSlug}`].filter(Boolean).join(" · "),
-      details: item.details || undefined,
+      details: plainDetails(product?.details, item.details),
       quantity: item.quantity,
     });
   }

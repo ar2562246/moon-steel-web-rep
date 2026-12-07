@@ -21,6 +21,7 @@ import { specFromForm, specLines } from "@/features/quote-bag/spec";
 import { UnitSwitcher } from "@/features/quote-bag/UnitSwitcher";
 import { useLengthUnit } from "@/features/quote-bag/useLengthUnit";
 import { fromMm, toMm, UNIT_LABEL, type LengthUnit } from "@/lib/quote/units";
+import { catalogSpecLines } from "@/lib/quote/plain";
 
 type Option = { value: string; label: string };
 type Field = { id: string; kind: "length_mm" | "number" | "select"; label: string; value: string | number; options?: Option[]; error?: string };
@@ -166,7 +167,11 @@ export function ProductQuotePanel({
       quantity,
       ...(configurable && form && quoteSlug
         ? { quoteSlug, values: form.values, spec: specFromForm(form), summary: specLines(specFromForm(form), "mm") }
-        : { summary: details.trim() ? [details.trim()] : ["As listed"], details: details.trim() || undefined }),
+        : {
+            // No configurator: the website description is what they are asking for.
+            summary: [...catalogSpecLines(product.details ?? ""), ...(details.trim() ? [`Notes: ${details.trim()}`] : [])],
+            details: details.trim() || undefined,
+          }),
     };
     if (editing) {
       bag.update(editing.id, item);
