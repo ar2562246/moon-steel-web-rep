@@ -45,6 +45,9 @@ const body = `# Moon Steel Fabricators
 - Grease trap GPM figures on the website are product classes and engineering estimates, not a plumbing-code certification
 `;
 
+/** Fixed text: build it once instead of running a function for every crawler hit. */
+export const dynamic = "force-static";
+
 export function GET() {
   return new NextResponse(body, {
     headers: {

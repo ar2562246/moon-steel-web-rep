@@ -54,6 +54,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import type { CatalogProduct } from "@/features/catalog/types";
 import { ProductPlatformDistribution } from "@/features/admin/components/ProductPlatformDistribution";
+import { ProductQuoteLink } from "@/features/admin/components/ProductQuoteLink";
 import { PlatformStatusDot } from "@/features/admin/components/PlatformStatusDot";
 import { SyncJobProgressDialog } from "@/features/admin/components/SyncJobProgressDialog";
 import {
@@ -999,6 +1000,8 @@ export function CatalogProductsTab() {
                     </Button>
                   </div>
                 </section>
+
+                {editingProduct ? <ProductQuoteLink productId={editingProduct.id} /> : null}
 
                 {editingProduct ? (
                   <ProductPlatformDistribution productId={editingProduct.id} productName={editingProduct.name} />

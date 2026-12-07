@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useQuoteBag } from "@/features/quote-bag/QuoteBagProvider";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ function isNavLinkActive(sectionId: string, pathname: string, activeSection: str
 }
 
 export function Header() {
+  const { count: quoteCount } = useQuoteBag();
   const router = useRouter();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -180,7 +182,7 @@ export function Header() {
               </button>
             ))}
             <Button asChild className="bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90">
-              <Link href="/contact">Request Quote</Link>
+              <Link href="/quote">Request Quote{quoteCount ? ` (${quoteCount})` : ""}</Link>
             </Button>
           </nav>
 
@@ -209,8 +211,8 @@ export function Header() {
             </button>
           ))}
           <Button asChild className="mt-2 w-full bg-primary font-medium text-primary-foreground">
-            <Link href="/contact" onClick={() => setMobileMenuOpen(false)}>
-              Request Quote
+            <Link href="/quote" onClick={() => setMobileMenuOpen(false)}>
+              Request Quote{quoteCount ? ` (${quoteCount})` : ""}
             </Link>
           </Button>
         </div>

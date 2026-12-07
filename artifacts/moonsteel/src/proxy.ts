@@ -33,8 +33,10 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+/**
+ * Only signed-in areas need the Supabase session refreshed. Running this on every page,
+ * prefetch and API call made each public request wait on a Supabase auth round trip.
+ */
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
-  ],
+  matcher: ["/admin/:path*", "/api/admin/:path*", "/login/:path*", "/auth/:path*"],
 };

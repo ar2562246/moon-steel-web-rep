@@ -5,6 +5,8 @@ import { SiteGoogleAnalytics } from "@/components/GoogleAnalytics";
 import { VercelInsights } from "@/components/VercelInsights";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AuthProvider } from "@/providers/AuthProvider";
+import { QuoteBagProvider } from "@/features/quote-bag/QuoteBagProvider";
+import { QuoteBagButton } from "@/features/quote-bag/QuoteBagButton";
 import { Toaster } from "@/components/ui/toaster";
 import { organizationGraph } from "@/lib/json-ld";
 import { getSiteUrl } from "@/lib/site";
@@ -55,10 +57,13 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         <JsonLd data={organizationGraph()} />
         <AuthProvider>
-          <div className="tesla-theme min-h-screen bg-background">
-            <Header />
-            {children}
-          </div>
+          <QuoteBagProvider>
+            <div className="tesla-theme min-h-screen bg-background">
+              <Header />
+              {children}
+              <QuoteBagButton />
+            </div>
+          </QuoteBagProvider>
         </AuthProvider>
         <Toaster />
         <SiteGoogleAnalytics />
