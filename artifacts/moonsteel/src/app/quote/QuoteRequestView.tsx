@@ -6,6 +6,7 @@ import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { trackGenerateLead } from "@/lib/analytics/gtag";
 import { QuoteBagItemRow } from "@/features/quote-bag/QuoteBagItemRow";
@@ -19,7 +20,16 @@ export function QuoteRequestView() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
+  const [progress, setProgress] = useState(0);
   const key = useRef("");
+
+  // While sending: move steadily toward 90%; the last part fills when the reply arrives.
+  useEffect(() => {
+    if (!busy) return;
+    setProgress(8);
+    const timer = window.setInterval(() => setProgress((p) => (p < 90 ? p + Math.max(1, (90 - p) / 12) : p)), 200);
+    return () => window.clearInterval(timer);
+  }, [busy]);
 
   useEffect(() => {
     key.current = crypto.randomUUID();
@@ -62,6 +72,8 @@ export function QuoteRequestView() {
         throw new Error(`${which}${json?.error || "Could not send your request. Please call or WhatsApp us."}`);
       }
       trackGenerateLead({ method: "quote_request", project_type: `${items.length}_products` });
+      setProgress(100);
+      await new Promise((r) => window.setTimeout(r, 350));
       setSent({ reference: json.reference ?? "", items: json.items ?? [] });
       clear();
       key.current = crypto.randomUUID();
@@ -169,6 +181,12 @@ export function QuoteRequestView() {
               <p role="alert" className="text-sm text-destructive">
                 {error}
               </p>
+            ) : null}
+            {busy ? (
+              <div className="space-y-1.5" role="status" aria-live="polite">
+                <Progress value={progress} aria-label="Sending your request" />
+                <p className="text-xs text-muted-foreground">{progress < 60 ? "Sending your request…" : "Preparing your quote request…"}</p>
+              </div>
             ) : null}
             <Button type="submit" className="w-full" disabled={busy}>
               {busy ? "Sending…" : `Send quote request (${count})`}

@@ -87,7 +87,7 @@ function FieldInput({ field, onChange }: { field: Field; onChange: (id: string, 
  * with sensible defaults, then Add to quote. Products without a configurator are added as listed.
  * No prices are shown: we review each request and email a quote.
  */
-export function ProductQuotePanel({ product, quoteSlug }: { product: CatalogProduct; quoteSlug: string | null }) {
+export function ProductQuotePanel({ product, quoteSlug, preset }: { product: CatalogProduct; quoteSlug: string | null; preset?: Record<string, unknown> }) {
   const bag = useQuoteBag();
   const { toast } = useToast();
   const router = useRouter();
@@ -133,11 +133,12 @@ export function ProductQuotePanel({ product, quoteSlug }: { product: CatalogProd
     setQuantity(editing?.quantity ?? 1);
     setDetails(editing?.details ?? "");
     if (!quoteSlug) return;
-    void load().then((fresh) => {
+    // A catalog variant starts from its preset (e.g. no undershelf); an edited item from its saved values.
+    void load(undefined, preset && Object.keys(preset).length ? preset : undefined).then((fresh) => {
       setDefaults(fresh);
       if (editing?.values) void load(editing.values);
     });
-  }, [quoteSlug, editing, load]);
+  }, [quoteSlug, editing, load, preset]);
 
   const change = (id: string, value: string | number) => {
     if (!form) return;
