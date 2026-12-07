@@ -28,7 +28,13 @@ export const QUOTE_PRODUCTS: Record<string, QuoteLink> = {
   "racks-for-storage": { quote: "storage-rack" },
   "single-tray-trolley": { quote: "tray-trolley", preset: { frame_kind: "single" } },
   "double-tray-trolley": { quote: "tray-trolley", preset: { frame_kind: "double" } },
-  "floor-grating-drain-channel": { quote: "floor-grating", preset: { bottom_kind: "drain_tray" } },
+  // Drains: one configurator; interlocking strips vs a sheet top.
+  "ss-304-interlocking-box-drain-grating-with-drainage-channel": {
+    quote: "floor-grating",
+    preset: { top_kind: "strip", height: 25, grid_size: 25, top_thickness: 1.5, bottom_kind: "drain_tray", drain_tray_thickness: 1.5 },
+  },
+  "drain-channel": { quote: "floor-grating", preset: { top_kind: "sheet", bottom_kind: "drain_tray" } },
+  "floor-grating-drain-channel": { quote: "floor-grating", preset: { top_kind: "sheet", top_thickness: 6, bottom_kind: "drain_tray", drain_tray_thickness: 1.5 } },
   "exhaust-hood-wall-mounted": { quote: "exhaust-hood", preset: { mount: "wall" } },
   "exhaust-hood-island-type": { quote: "exhaust-hood", preset: { mount: "island" } },
 };
